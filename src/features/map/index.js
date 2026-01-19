@@ -1,4 +1,4 @@
-export { default as MapPage } from './MapPage';
+export { default as MapFeature } from './MapFeature';
 export { default as BaseMap } from './components/BaseMap';
 export { default as MapViewer } from './components/MapViewer';
 export { default as MapEditor } from './components/MapEditor';

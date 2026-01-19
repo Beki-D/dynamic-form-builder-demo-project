@@ -1,11 +1,12 @@
 import { useState } from "react";
 import MapViewer from "./MapViewer";
 import MapEditor from "./MapEditor";
+import { MAP_DEFAULTS } from "../constants/mapDefaults";
 
 const MapLoader = ({
   locations,
   accessToken,
-  height = "400px",
+  height = MAP_DEFAULTS.HEIGHT,
   showLocationsList = true,
   editMode = false,
   onLocationUpdate,

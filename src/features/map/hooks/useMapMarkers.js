@@ -1,5 +1,6 @@
 import { useRef, useCallback } from "react";
 import mapboxgl from "mapbox-gl";
+import { MAP_DEFAULTS } from "../constants/mapDefaults";
 
 const useMapMarkers = (mapRef, locations, onMarkerClick) => {
   const markersRef = useRef({});
@@ -14,7 +15,7 @@ const useMapMarkers = (mapRef, locations, onMarkerClick) => {
     // Add markers for all locations
     locations.forEach((location) => {
       const marker = new mapboxgl.Marker({
-        color: location.isPrimary ? '#ef4444' : '#3b82f6'
+        color: location.isPrimary ? "#ef4444" : "#3b82f6",
       })
         .setLngLat([location.lng, location.lat])
         .addTo(mapRef.current);
@@ -26,7 +27,7 @@ const useMapMarkers = (mapRef, locations, onMarkerClick) => {
 
       markersRef.current[location.id] = marker;
     });
-  }, [mapRef, locations, onMarkerClick]);
+  }, [locations, onMarkerClick]);
 
   const clearMarkers = useCallback(() => {
     Object.values(markersRef.current).forEach((marker) => marker.remove());
@@ -38,25 +39,39 @@ const useMapMarkers = (mapRef, locations, onMarkerClick) => {
       mapRef.current.flyTo({
         center: [location.lng, location.lat],
         zoom: 15,
-        duration: 1000
+        duration: MAP_DEFAULTS.FLY_TO_DURATION,
       });
     }
-  }, [mapRef]);
+  }, []);
 
-  const fitBoundsToLocations = useCallback((locationList = locations) => {
-    if (mapRef.current && locationList.length > 1) {
-      const bounds = new mapboxgl.LngLatBounds();
-      locationList.forEach(loc => bounds.extend([loc.lng, loc.lat]));
-      mapRef.current.fitBounds(bounds, { padding: 50 });
+  const fitBoundsToLocations = useCallback(
+    (locationList = locations) => {
+      if (mapRef.current && locationList.length > 1) {
+        const bounds = new mapboxgl.LngLatBounds();
+        locationList.forEach((loc) => bounds.extend([loc.lng, loc.lat]));
+        mapRef.current.fitBounds(bounds, {
+          padding: MAP_DEFAULTS.BOUNDS_PADDING,
+        });
+      }
+    },
+    [locations],
+  );
+
+  const resizeMap = useCallback(() => {
+    if (mapRef.current) {
+      setTimeout(() => {
+        mapRef.current.resize();
+      }, 100);
     }
-  }, [mapRef, locations]);
+  }, []);
 
   return {
     updateMarkers,
     clearMarkers,
     focusOnLocation,
     fitBoundsToLocations,
-    markersRef
+    resizeMap,
+    markersRef,
   };
 };
 

@@ -1,15 +1,24 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 
 const useLocationEditor = (initialLocations, onLocationUpdate) => {
   const [localLocations, setLocalLocations] = useState(initialLocations || []);
   const [selectedLocationId, setSelectedLocationId] = useState(null);
   const [editingLocation, setEditingLocation] = useState(null);
 
-  const handleLocationSelect = useCallback((locationId) => {
-    const location = localLocations.find((loc) => loc.id === locationId);
-    setSelectedLocationId(locationId);
-    setEditingLocation({ ...location });
-  }, [localLocations]);
+  useEffect(() => {
+    setLocalLocations(initialLocations || []);
+  }, [initialLocations]);
+
+  const handleLocationSelect = useCallback(
+    (locationId) => {
+      const location = localLocations.find((loc) => loc.id === locationId);
+      if (location) {
+        setSelectedLocationId(locationId);
+        setEditingLocation({ ...location });
+      }
+    },
+    [localLocations],
+  );
 
   const handleLocationChange = useCallback((updatedLocation) => {
     setEditingLocation(updatedLocation);
@@ -24,7 +33,11 @@ const useLocationEditor = (initialLocations, onLocationUpdate) => {
         return editingLocation;
       }
       // If setting this location as primary, unset others
-      if (editingLocation.isPrimary && loc.isPrimary && loc.id !== editingLocation.id) {
+      if (
+        editingLocation.isPrimary &&
+        loc.isPrimary &&
+        loc.id !== editingLocation.id
+      ) {
         return { ...loc, isPrimary: false };
       }
       return loc;
@@ -55,7 +68,7 @@ const useLocationEditor = (initialLocations, onLocationUpdate) => {
     handleSave,
     handleCancel,
     handleViewAll,
-    setLocalLocations
+    setLocalLocations,
   };
 };
 
