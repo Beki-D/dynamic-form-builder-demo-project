@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import MapViewer from "./MapViewer";
 import MapEditor from "./MapEditor";
+import MapAddEditor from "./MapAddEditor";
 import { MAP_DEFAULTS } from "../constants/mapDefaults";
 
 const MapLoader = ({
@@ -10,18 +11,60 @@ const MapLoader = ({
   showLocationsList = true,
   editMode = false,
   onLocationUpdate,
+  onLocationAdd,
+  isAddMode = false,
+  onCancelAdd,
 }) => {
-  const [isMapVisible, setIsMapVisible] = useState(false);
-  const [mode, setMode] = useState('viewing');
-  const [editingLocation, setEditingLocation] = useState(null);
+  const [isMapVisible, setIsMapVisible] = useState(isAddMode);
+  const [mode, setMode] = useState(isAddMode ? "adding" : "viewing");
+  const [editingLocation, setEditingLocation] = useState(
+    isAddMode
+      ? {
+          id: "temp-new-location",
+          name: "",
+          lat: 9.0143,
+          lng: 38.7574,
+          isPrimary: false,
+          details: {
+            description: "",
+            contact: { name: "", phone: "" },
+          },
+        }
+      : null
+  );
+
+  // React to isAddMode changes
+  useEffect(() => {
+    if (isAddMode) {
+      setIsMapVisible(true);
+      setMode("adding");
+      setEditingLocation({
+        id: "temp-new-location",
+        name: "",
+        lat: 9.0143,
+        lng: 38.7574,
+        isPrimary: false,
+        details: {
+          description: "",
+          contact: { name: "", phone: "" },
+        },
+      });
+    } else {
+      setMode("viewing");
+      setEditingLocation(null);
+    }
+  }, [isAddMode]);
 
   const handleLocationEdit = (location) => {
-    setMode('editing');
+    setMode("editing");
     setEditingLocation(location);
   };
 
   const handleEditComplete = () => {
-    setMode('viewing');
+    if (mode === "adding") {
+      onCancelAdd?.();
+    }
+    setMode("viewing");
     setEditingLocation(null);
   };
 
@@ -34,7 +77,7 @@ const MapLoader = ({
         className="relative bg-cover bg-center rounded-lg overflow-hidden"
         style={{
           height,
-          backgroundImage: "url('/static-map-image.webp')"
+          backgroundImage: "url('/static-map-image.webp')",
         }}
       >
         <div className="absolute inset-0 bg-black bg-opacity-30 flex flex-col items-center justify-center">
@@ -69,18 +112,31 @@ const MapLoader = ({
     );
   }
 
-  if (mode === 'editing' && editingLocation) {
+  if (mode === "editing" && editingLocation) {
     return (
       <MapEditor
         locations={[editingLocation]}
         onLocationUpdate={(updatedLocation) => {
           onLocationUpdate(updatedLocation);
-          handleEditComplete();
         }}
         onCancel={handleEditComplete}
         accessToken={accessToken}
         height={height}
         singleLocationMode={true}
+      />
+    );
+  }
+
+  if (mode === "adding" && editingLocation) {
+    return (
+      <MapAddEditor
+        initialLocation={editingLocation}
+        onLocationAdd={(newLocation) => {
+          onLocationAdd?.(newLocation);
+        }}
+        onCancel={handleEditComplete}
+        accessToken={accessToken}
+        height={height}
       />
     );
   }

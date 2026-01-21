@@ -11,8 +11,10 @@ export const email = () => z.string().email("Invalid email address");
 export const phone = () =>
   z
     .string()
-    .regex(/^(09\d{8}|\+251\d{9})$/, "Invalid phone number")
-    .optional();
+    .optional()
+    .refine((val) => !val || /^(09\d{8}|\+251\d{9})$/.test(val), {
+      message: "Invalid phone number"
+    });
 
 // Common number validations
 export const requiredNumber = (fieldName) =>

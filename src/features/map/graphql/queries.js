@@ -61,3 +61,40 @@ export const UPDATE_ORGANIZATION_LOCATION = gql`
     }
   }
 `;
+
+export const ADD_ORGANIZATION_LOCATION = gql`
+  mutation AddOrganizationLocation(
+    $id: ID!
+    $name: String!
+    $lat: Float!
+    $lng: Float!
+    $isPrimary: Boolean!
+    $details: LocationDetailsInput
+  ) {
+    addOrganizationLocation(
+      id: $id
+      name: $name
+      lat: $lat
+      lng: $lng
+      isPrimary: $isPrimary
+      details: $details
+    ) {
+      id
+      name
+      locations {
+        id
+        name
+        lat
+        lng
+        isPrimary
+        details {
+          description
+          contact {
+            name
+            phone
+          }
+        }
+      }
+    }
+  }
+`;

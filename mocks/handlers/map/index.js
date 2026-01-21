@@ -64,4 +64,52 @@ export const mapHandlers = [
       },
     });
   }),
+
+  graphql.mutation("AddOrganizationLocation", ({ variables }) => {
+    console.log("[MSW] AddOrganizationLocation mutation intercepted!");
+    console.log("[MSW] Variables:", variables);
+
+    const organizations = getOrganizations();
+    const organization = organizations.find((o) => o.id === variables.id);
+
+    if (!organization) {
+      return HttpResponse.json({
+        errors: [{ message: "Organization not found" }],
+      });
+    }
+
+    // Generate new location ID
+    const newLocationId = `loc-${Date.now()}`;
+
+    // Create new location
+    const newLocation = {
+      id: newLocationId,
+      name: variables.name,
+      lat: variables.lat,
+      lng: variables.lng,
+      isPrimary: variables.isPrimary,
+      details: variables.details || {
+        description: "",
+        contact: { name: "", phone: "" },
+      },
+    };
+
+    // If new location is primary, unset other primary locations
+    const updatedLocations = variables.isPrimary
+      ? organization.locations.map((loc) => ({ ...loc, isPrimary: false }))
+      : organization.locations;
+
+    // Add new location
+    updatedLocations.push(newLocation);
+
+    return HttpResponse.json({
+      data: {
+        addOrganizationLocation: {
+          id: organization.id,
+          name: organization.name,
+          locations: updatedLocations,
+        },
+      },
+    });
+  }),
 ];

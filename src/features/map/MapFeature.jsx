@@ -4,6 +4,7 @@ import {
   GET_ORGANIZATION,
   UPDATE_ORGANIZATION_LOCATION,
 } from "./graphql/queries";
+import { MAP_DEFAULTS } from "./constants/mapDefaults";
 
 const MapFeature = () => {
   const orgId = "org-1";
@@ -65,7 +66,7 @@ const MapFeature = () => {
         <MapLoader
           locations={org?.locations || []}
           accessToken={import.meta.env.VITE_MAPBOX_ACCESS_TOKEN}
-          height="400px"
+          height={MAP_DEFAULTS.HEIGHT}
         />
       </div>
 

@@ -17,37 +17,44 @@ const useLocationEditor = (initialLocations, onLocationUpdate) => {
         setEditingLocation({ ...location });
       }
     },
-    [localLocations],
+    [localLocations]
   );
 
-  const handleLocationChange = useCallback((updatedLocation) => {
-    setEditingLocation(updatedLocation);
+  const handleLocationChange = useCallback((partialUpdate) => {
+    setEditingLocation((prev) => ({ ...prev, ...partialUpdate }));
   }, []);
 
-  const handleSave = useCallback(() => {
-    if (!editingLocation) return;
+  const handleCoordinatesChange = useCallback((lat, lng) => {
+    setEditingLocation((prev) => ({ ...prev, lat, lng }));
+  }, []);
 
-    // Enforce primary location rules
-    const updatedLocations = localLocations.map((loc) => {
-      if (loc.id === editingLocation.id) {
-        return editingLocation;
-      }
-      // If setting this location as primary, unset others
-      if (
-        editingLocation.isPrimary &&
-        loc.isPrimary &&
-        loc.id !== editingLocation.id
-      ) {
-        return { ...loc, isPrimary: false };
-      }
-      return loc;
-    });
+  const handleSave = useCallback(
+    (locationToSave) => {
+      const finalLocation = locationToSave || editingLocation;
+      if (!finalLocation) return;
 
-    setLocalLocations(updatedLocations);
-    onLocationUpdate?.(editingLocation);
-    setEditingLocation(null);
-    setSelectedLocationId(null);
-  }, [editingLocation, localLocations, onLocationUpdate]);
+      // Enforce primary location rules
+      const updatedLocations = localLocations.map((loc) => {
+        if (loc.id === finalLocation.id) {
+          return finalLocation;
+        }
+        if (
+          finalLocation.isPrimary &&
+          loc.isPrimary &&
+          loc.id !== finalLocation.id
+        ) {
+          return { ...loc, isPrimary: false };
+        }
+        return loc;
+      });
+
+      setLocalLocations(updatedLocations);
+      onLocationUpdate?.(finalLocation);
+      setEditingLocation(null);
+      setSelectedLocationId(null);
+    },
+    [editingLocation, localLocations, onLocationUpdate]
+  );
 
   const handleCancel = useCallback(() => {
     setEditingLocation(null);
@@ -65,6 +72,7 @@ const useLocationEditor = (initialLocations, onLocationUpdate) => {
     editingLocation,
     handleLocationSelect,
     handleLocationChange,
+    handleCoordinatesChange,
     handleSave,
     handleCancel,
     handleViewAll,

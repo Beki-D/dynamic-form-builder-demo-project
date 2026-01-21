@@ -1,5 +1,5 @@
 export const MAP_DEFAULTS = {
-  HEIGHT: "400px",
+  HEIGHT: "600px",
   ZOOM: 12,
   EDIT_ZOOM: 16,
   STYLE: "mapbox://styles/mapbox/streets-v12",

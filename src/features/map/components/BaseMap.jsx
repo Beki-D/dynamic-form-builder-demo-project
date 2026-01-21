@@ -38,6 +38,9 @@ const BaseMap = ({
       performanceMetricsCollection: false,
     });
 
+    // Add zoom controls
+    map.current.addControl(new mapboxgl.NavigationControl(), "top-right");
+
     map.current.on("load", () => {
       onMapLoad?.(map.current);
     });
